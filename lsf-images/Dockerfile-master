@@ -24,8 +24,8 @@ RUN cp -r /opt/ibm/lsfsuite/lsf/.conf_tmpl /opt/ibm/lsfsuite/lsf/conf \
     && rpm -ivh /lsf-repo/lsf-ego-server* \
     && rpm -ivh /lsf-repo/lsf-ego-master* \
     && /usr/sbin/ldconfig \
-    && yum clean all \
-    && rm -rf /var/cache/yum \
+    && dnf clean all \
+    && rm -rf /var/cache/dnf \
     && rm -rf /opt/ibm/lsfsuite/lsf/conf \
     && mv /opt/ibm/lsfsuite/lsf/work /opt/ibm/lsfsuite/lsf/.work \
     && mv /root/trigger-reconfig.sh /opt/ibm/lsfsuite/lsf/.conf_tmpl \

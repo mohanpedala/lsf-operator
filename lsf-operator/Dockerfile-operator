@@ -6,7 +6,7 @@
 # IBM Spectrum LSF Operator
 #
 
-FROM quay.io/operator-framework/ansible-operator:v1.18.0
+FROM quay.io/operator-framework/ansible-operator:v1.38.0
 
 LABEL name="lsf-operator-@NARCH@" \
       vendor="IBM" \

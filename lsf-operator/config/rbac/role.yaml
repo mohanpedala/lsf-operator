@@ -39,24 +39,7 @@ rules:
   - get
   - watch
 - apiGroups:
-  - security.openshift.io
-  resources:
-  - securitycontextconstraints
-  verbs:
-  - use
-- apiGroups:
-  - route.openshift.io
-  resources:
-  - routes
-  verbs:
-  - list
-  - get
-  - create
-  - update
-  - patch
-- apiGroups:
   - apps
-  - extensions
   resources:
   - deployments
   - daemonsets
@@ -92,9 +75,7 @@ rules:
   verbs:
   - '*'
 - apiGroups:
-  - extensions
   - networking.k8s.io
-  - crd.projectcalico.org
   resources:
   - networkpolicies
   verbs:
@@ -105,7 +86,6 @@ rules:
   - update
   - watch
 - apiGroups:
-  - extensions
   - networking.k8s.io
   resources:
   - ingresses
@@ -116,7 +96,6 @@ rules:
   - patch
   - update
   - watch
-# Needed to create the role
 - apiGroups:
   - rbac.authorization.k8s.io
   resources:
@@ -124,17 +103,6 @@ rules:
   - rolebindings
   - clusterroles
   - clusterrolebindings
-  verbs:
-  - list
-  - get
-  - create
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - networking.k8s.io
-  resources:
-  - networkpolicies
   verbs:
   - list
   - get

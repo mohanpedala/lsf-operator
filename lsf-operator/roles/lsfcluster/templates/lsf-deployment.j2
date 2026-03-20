@@ -4,6 +4,7 @@
 - name: Deploy Master
   k8s:
     definition:
+      apiVersion: apps/v1
       kind: Deployment
       metadata:
         name: "{{ CNAME }}-master"
