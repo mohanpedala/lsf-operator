@@ -1,0 +1,67 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "lsf-operator.fullname" . }}
+  labels:
+    {{- include "lsf-operator.labels" . | nindent 4 }}
+rules:
+- apiGroups:
+  - lsf.spectrumcomputing.ibm.com
+  resources:
+  - lsfclusters
+  - lsfclusters/status
+  - lsfclusters/finalizers
+  verbs:
+  - '*'
+---
+{{- if .Values.rbac.viewerRole.enabled }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "lsf-operator.fullname" . }}-viewer
+  labels:
+    {{- include "lsf-operator.labels" . | nindent 4 }}
+rules:
+- apiGroups:
+  - lsf.spectrumcomputing.ibm.com
+  resources:
+  - lsfclusters
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - lsf.spectrumcomputing.ibm.com
+  resources:
+  - lsfclusters/status
+  verbs:
+  - get
+{{- end }}
+---
+{{- if .Values.rbac.editorRole.enabled }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "lsf-operator.fullname" . }}-editor
+  labels:
+    {{- include "lsf-operator.labels" . | nindent 4 }}
+rules:
+- apiGroups:
+  - lsf.spectrumcomputing.ibm.com
+  resources:
+  - lsfclusters
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - lsf.spectrumcomputing.ibm.com
+  resources:
+  - lsfclusters/status
+  verbs:
+  - get
+{{- end }}

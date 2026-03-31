@@ -1,0 +1,101 @@
+{{- if .Values.lsfCluster.enabled }}
+apiVersion: lsf.spectrumcomputing.ibm.com/v1
+kind: LSFCluster
+metadata:
+  name: {{ .Values.lsfCluster.name }}
+  labels:
+    {{- include "lsf-operator.labels" . | nindent 4 }}
+spec:
+  licenseAccepted: {{ .Values.lsfCluster.licenseAccepted }}
+  networking: {{ .Values.lsfCluster.networking | default "k8s" | quote }}
+  {{- if .Values.lsfCluster.imagepullsecret }}
+  imagepullsecret: {{ .Values.lsfCluster.imagepullsecret }}
+  {{- end }}
+
+  cluster:
+    clustername: {{ .Values.lsfCluster.cluster.clustername }}
+    lsfpvcname: {{ .Values.lsfCluster.cluster.lsfpvcname | quote }}
+    {{- with .Values.lsfCluster.cluster.administrators }}
+    administrators:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.lsfCluster.cluster.volumes }}
+    volumes:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.lsfCluster.cluster.userauth }}
+    userauth:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+
+  master:
+    image: {{ .Values.lsfCluster.master.image | quote }}
+    imagePullPolicy: {{ .Values.lsfCluster.master.imagePullPolicy | default "Always" | quote }}
+    replicas: {{ .Values.lsfCluster.master.replicas }}
+    placement:
+      {{- toYaml .Values.lsfCluster.master.placement | nindent 6 }}
+    resources:
+      requests:
+        cpu: {{ .Values.lsfCluster.master.resources.requests.cpu | quote }}
+        memory: {{ .Values.lsfCluster.master.resources.requests.memory | quote }}
+      limits:
+        cpu: {{ .Values.lsfCluster.master.resources.limits.cpu | quote }}
+        memory: {{ .Values.lsfCluster.master.resources.limits.memory | quote }}
+    {{- with .Values.lsfCluster.master.mountList }}
+    mountList:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+
+  {{- if .Values.lsfCluster.gui.enabled }}
+  gui:
+    image: {{ .Values.lsfCluster.gui.image | quote }}
+    imagePullPolicy: {{ .Values.lsfCluster.gui.imagePullPolicy | default "Always" | quote }}
+    replicas: {{ .Values.lsfCluster.gui.replicas }}
+    db:
+      image: {{ .Values.lsfCluster.gui.db.image | quote }}
+      imagePullPolicy: {{ .Values.lsfCluster.gui.db.imagePullPolicy | default "IfNotPresent" | quote }}
+      cpu: {{ .Values.lsfCluster.gui.db.cpu }}
+      memory: {{ .Values.lsfCluster.gui.db.memory }}
+      passwordSecret: {{ .Values.lsfCluster.gui.db.passwordSecret | quote }}
+    placement:
+      {{- toYaml .Values.lsfCluster.gui.placement | nindent 6 }}
+    resources:
+      requests:
+        cpu: {{ .Values.lsfCluster.gui.resources.requests.cpu | quote }}
+        memory: {{ .Values.lsfCluster.gui.resources.requests.memory | quote }}
+      limits:
+        cpu: {{ .Values.lsfCluster.gui.resources.limits.cpu | quote }}
+        memory: {{ .Values.lsfCluster.gui.resources.limits.memory | quote }}
+    {{- with .Values.lsfCluster.gui.mountList }}
+    mountList:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+  {{- end }}
+
+  computes:
+    {{- range .Values.lsfCluster.computes }}
+    - name: {{ .name | quote }}
+      description: {{ .description | quote }}
+      image: {{ .image | quote }}
+      imagePullPolicy: {{ .imagePullPolicy | default "Always" | quote }}
+      replicas: {{ .replicas }}
+      {{- with .provider }}
+      provider:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      placement:
+        {{- toYaml .placement | nindent 8 }}
+      resources:
+        requests:
+          cpu: {{ .resources.requests.cpu | quote }}
+          memory: {{ .resources.requests.memory | quote }}
+        limits:
+          cpu: {{ .resources.limits.cpu | quote }}
+          memory: {{ .resources.limits.memory | quote }}
+        gpu: {{ .resources.gpu | default "no" | quote }}
+      {{- with .mountList }}
+      mountList:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
+{{- end }}
