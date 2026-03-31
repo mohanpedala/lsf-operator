@@ -13,15 +13,15 @@
 # Make a LSF Cluster
 
 # Create the Service Account
-- include: lsf-sa-setup.yaml
+- include_tasks: lsf-sa-setup.yaml
 
 # Create the network policy
-- include: lsf-network.yaml
+- include_tasks: lsf-network.yaml
 
 # Check the LSF PVC
-- include: check-lsf-pvc.yaml
+- include_tasks: check-lsf-pvc.yaml
 
-- include: service.yaml
+- include_tasks: service.yaml
   when: master.replicas != 0
 
 - name: Generate the lsf-agent.yaml
@@ -44,14 +44,11 @@
     dest: "{{ YAML_TEMP }}/{{ CNAME }}-lsf-gui.yaml"
 
 # Create the Pod Scheduler daemonsets
-- include: "{{ YAML_TEMP }}/{{ CNAME }}-lsf-agent.yaml"
-  static: no
+- include_tasks: "{{ YAML_TEMP }}/{{ CNAME }}-lsf-agent.yaml"
 
-- include: "{{ YAML_TEMP }}/{{ CNAME }}-lsf-deployment.yaml"
-  static: no
+- include_tasks: "{{ YAML_TEMP }}/{{ CNAME }}-lsf-deployment.yaml"
 
-- include: "{{ YAML_TEMP }}/{{ CNAME }}-lsf-gui.yaml"
-  static: no
+- include_tasks: "{{ YAML_TEMP }}/{{ CNAME }}-lsf-gui.yaml"
 
-- include: lsf-gui-service.yaml
-- include: lsf-gui-ingress.yaml
+- include_tasks: lsf-gui-service.yaml
+- include_tasks: lsf-gui-ingress.yaml

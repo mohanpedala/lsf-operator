@@ -51,12 +51,6 @@
         verbs:
         - list
         - get
-      - apiGroups:
-        - security.openshift.io
-        resources:
-        - securitycontextconstraints
-        verbs:
-        - use
 
 - name: Make a Role Binding
   k8s:
@@ -119,13 +113,6 @@
         verbs:
         - list
         - get
-      - apiGroups:
-        - security.openshift.io
-        resources:
-        - securitycontextconstraints
-        verbs:
-        - use
-
 
 - name: Make a Role Binding for the agent
   k8s:

@@ -39,4 +39,4 @@
     api_groups: "{{ lookup('k8s', cluster_info='api_groups') }}"
 
 # Make a LSF cluster
-- include: lsf-main.yaml 
+- include_tasks: lsf-main.yaml 

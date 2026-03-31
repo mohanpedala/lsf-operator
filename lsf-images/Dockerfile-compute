@@ -4,7 +4,7 @@
 # restricted by GSA ADP Schedule Contract with IBM Corp.
 #--------------------------------------------------------
 #
-FROM docker.io/library/centos:7
+FROM docker.io/library/rockylinux:9
 
 LABEL name="lsf-comp-@NARCH@" \
       vendor="IBM" \
@@ -17,6 +17,7 @@ LABEL name="lsf-comp-@NARCH@" \
 ADD podfiles /root
 
 # Build the Compute Image
+# NOTE: LSF RPMs in /lsf-repo/ must be built for RHEL 9 / Rocky Linux 9
 RUN useradd -s /bin/bash -c "LSF Administrator" -r -d /lsfadmin -u 495 -m lsfadmin \
     && useradd -s /bin/bash -c "LSF User" -d /lsfuser -m lsfuser \
     && ls -al /root \
@@ -26,26 +27,16 @@ RUN useradd -s /bin/bash -c "LSF Administrator" -r -d /lsfadmin -u 495 -m lsfadm
     && echo "------------------------------------------------------------------------------------" \
     && echo "-----                     Install additional Packages                          -----" \
     && echo "------------------------------------------------------------------------------------" \
-    #
-    # If you plan to run your jobs on CentOS 7 add any additional packages that the jobs will need
-    # If you plan to use other OS's then add those packages to that image and not here
-    #
-    && yum -y install hostname wget gettext net-tools which iproute iputils openldap openldap-clients systemd-sysv make --setopt=tsflags=nodocs \
+    && dnf -y install hostname wget gettext net-tools which iproute iputils openldap openldap-clients systemd make --setopt=tsflags=nodocs \
     && echo "------------------------------------------------------------------------------------" \
     && echo "-----                     User Authentication Packages                          -----" \
     && echo "------------------------------------------------------------------------------------" \
-    #
-    # If you plan to run your jobs on CentOS 7 add any additional packages that are needed in
-    # your datacenter to authenticate users.  If you plan to use a different OS remember to add
-    # the needed packages to that image too.
-    #
-    && yum -y --skip-broken install nss-pam-ldapd authconfig ypbind --setopt=tsflags=nodocs \
+    && dnf -y --skip-broken install nss-pam-ldapd authselect sssd ypbind --setopt=tsflags=nodocs \
     && echo "" \
     && echo "------------------------------------------------------------------------------------" \
     && echo "-----                        Install LSF Packages                              -----" \
     && echo "------------------------------------------------------------------------------------" \
     && echo "Installing RPMs from lsf-repo directory" \
-    # Add any other LSF rpms that your images might need
     && rpm -ivh /lsf-repo/lsf-conf* \
     && rpm -ivh /lsf-repo/lsf-man-pages* \
     && rpm -ivh /lsf-repo/lsf-client* \
@@ -54,20 +45,19 @@ RUN useradd -s /bin/bash -c "LSF Administrator" -r -d /lsfadmin -u 495 -m lsfadm
     && echo "------------------------------------------------------------------------------------" \
     && echo "-----                         Install jq Packages                              -----" \
     && echo "------------------------------------------------------------------------------------" \
-    && rpm -i /lsf-repo/oniguruma-*.@ARCH@.rpm \
-    && rpm -i /lsf-repo/jq-*.@ARCH@.rpm \
+    && dnf -y install jq --setopt=tsflags=nodocs \
     && echo "" \
     && echo "------------------------------------------------------------------------------------" \
     && echo "-----                  Cleanup LSF directories and Config                      -----" \
     && echo "------------------------------------------------------------------------------------" \
     && chown -R lsfadmin /opt/ibm/lsfsuite/lsf \
     && chgrp -R lsfadmin /opt/ibm/lsfsuite/lsf \
-    && yum clean all \
-    && rm -rf /var/cache/yum \ 
+    && dnf clean all \
+    && rm -rf /var/cache/dnf \
     && if [ -e /usr/sbin/ldconfig ]; then /usr/sbin/ldconfig ; fi \
     && if [ -e /lsf-repo/lsf.entitlement ]; then cp /lsf-repo/lsf.entitlement /opt/ibm/lsfsuite/lsf/.conf_tmpl/ ; else rm -rf /opt/ibm/lsfsuite/lsf/.conf_tmpl/lsf.entitlement ; fi \
     && rm -rf /opt/ibm/lsfsuite/lsf/conf \
-    && echo 'export PS1="\[\033[36m\]LSF POD \[\033[33m\][\u:\W]#\033[0m "' >> "$target"/etc/profile.d/prompt.sh \
+    && echo 'export PS1="\[\033[36m\]LSF POD \[\033[33m\][\u:\W]#\033[0m "' >> /etc/profile.d/prompt.sh \
     && echo 'LSB_IMPERSONATION_USERS="lsfadmin"' > /etc/lsf.sudoers \
     && chown root /etc/lsf.sudoers \
     && chmod 500 /etc/lsf.sudoers \

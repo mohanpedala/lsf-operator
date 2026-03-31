@@ -1,0 +1,127 @@
+nameOverride: ""
+fullnameOverride: ""
+
+operator:
+  image:
+    repository: ibmcom/lsfce-operator
+    tag: "1.0.1"
+    pullPolicy: Always
+  resources:
+    requests:
+      cpu: 10m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+  logLevel: error
+  nodeSelector: {}
+  tolerations: []
+  architectures:
+    - amd64
+    - ppc64le
+
+imagePullSecrets: []
+
+serviceAccount:
+  name: ""
+
+rbac:
+  viewerRole:
+    enabled: true 
+  editorRole:
+    enabled: true
+
+lsfCluster:
+  enabled: false
+  name: lsf-cluster
+  licenseAccepted: false
+  networking: "k8s"
+  imagepullsecret: ""
+  cluster:
+    clustername: mylsf
+    administrators: []
+    lsfpvcname: lsf-data
+    volumes: []
+    userauth: {}
+  master:
+    image: "ibmcom/lsfce-master:10.1.0.9r02"
+    imagePullPolicy: Always
+    replicas: 1
+    resources:
+      requests:
+        cpu: "2"
+        memory: "4Gi"
+      limits:
+        cpu: "2"
+        memory: "4Gi"
+    placement:
+      includeLabel: ""
+      excludeLabel: ""
+      tolerateName: ""
+      tolerateValue: ""
+      tolerateEffect: NoExecute
+    mountList: []
+  gui:
+    enabled: true
+    image: "ibmcom/lsfce-gui:10.1.0.9r02"
+    imagePullPolicy: Always
+    replicas: 1
+    resources:
+      requests:
+        cpu: "2"
+        memory: "8Gi"
+      limits:
+        cpu: "2"
+        memory: "8Gi"
+    db:
+      image: "mariadb:10.4"
+      imagePullPolicy: IfNotPresent
+      cpu: "250m"
+      memory: "256M"
+      passwordSecret: db-pass
+    placement:
+      includeLabel: ""
+      excludeLabel: ""
+      tolerateName: ""
+      tolerateValue: ""
+      tolerateEffect: NoExecute
+    mountList: []
+  computes:
+    - name: default
+      description: "General compute pods"
+      image: "ibmcom/lsfce-comp:10.1.0.9r02"
+      imagePullPolicy: Always
+      replicas: 1
+      provider:
+        - default
+      resources:
+        requests:
+          cpu: "2"
+          memory: "1G"
+        limits:
+          cpu: "2"
+          memory: "1G"
+        gpu: "no"
+      placement:
+        includeLabel: ""
+        excludeLabel: ""
+        tolerateName: ""
+        tolerateValue: ""
+        tolerateEffect: NoExecute
+      mountList: []
+
+pvc:
+  enabled: false
+  name: lsf-data
+  storageClassName: ""
+  accessModes:
+    - ReadWriteMany
+  size: 50Gi
+
+dbSecret:
+  enabled: false
+  name: db-pass
+  password: ""
+
+serviceMonitor:
+  enabled: false
